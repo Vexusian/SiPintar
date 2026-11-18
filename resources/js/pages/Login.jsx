@@ -18,27 +18,17 @@ export default function Login({ onLoginSuccess }) {
             return;
         }
 
-        // Tampilan awal (Frontend mode): Simulasi login guru
-        setTimeout(() => {
-            if (onLoginSuccess) {
-                onLoginSuccess({ 
-                    username: username, 
-                    nama_guru: username 
-                });
-            }
-            setLoading(false);
-        }, 300);
+        if (onLoginSuccess) {
+            onLoginSuccess({ 
+                username: username, 
+                nama_guru: username 
+            });
+        }
+        window.location.href = '/dashboard';
     };
 
     return (
         <div className="min-h-screen bg-[#f0f4f8] flex items-center justify-center p-4 relative font-sans text-slate-800">
-            {/* Badge UI-001 */}
-            <div className="absolute top-6 left-6">
-                <span className="inline-flex items-center px-4 py-1 rounded-full text-xs font-semibold border border-[#7ba2c2] text-[#2b6288] bg-white/70 shadow-xs">
-                    UI-001
-                </span>
-            </div>
-
             {/* Card Login */}
             <div className="w-full max-w-[440px] bg-white rounded-2xl border border-slate-300 shadow-sm p-8 sm:p-10">
                 {/* Header SiPintar */}
