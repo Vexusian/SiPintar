@@ -102,11 +102,7 @@ export default function UpdateNilai({
                         {/* IDENTITAS HALAMAN */}
                         <div className="mb-[18px]">
 
-                            <span className="inline-flex items-center h-[22px] px-[10px] border border-[#7CA9C2] bg-[#EAF2F6] rounded-[5px] text-[11px] font-normal text-[#193D57]">
-                                UI-004
-                            </span>
-
-                            <h1 className="text-[21px] font-bold text-[#193D57] mt-[7px]">
+                            <h1 className="text-[21px] font-bold text-[#193D57]">
                                 Edit Nilai
                             </h1>
 
