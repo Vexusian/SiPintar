@@ -1,12 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\DashboardController;
 
-// Route tampilan antarmuka
-Route::view('/', 'auth.login')->name('home');
-Route::view('/login', 'auth.login')->name('login');
+// Route autentikasi guru
+Route::get('/', [AuthController::class, 'showLoginForm'])->name('home');
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])

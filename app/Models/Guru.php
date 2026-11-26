@@ -10,7 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 
-#[Fillable(['nama_guru', 'username', 'password'])]
+#[Fillable(['nama_guru', 'nip', 'email', 'username', 'password', 'status_aktif'])]
 #[Hidden(['password', 'remember_token'])]
 class Guru extends Authenticatable
 {
@@ -18,6 +18,7 @@ class Guru extends Authenticatable
 
     /**
      * Nama tabel basis data yang digunakan oleh model.
+     * Sesuai migrasi `create_guru_table`.
      *
      * @var string
      */
@@ -25,20 +26,46 @@ class Guru extends Authenticatable
 
     /**
      * Primary key untuk tabel guru.
+     * Sesuai migrasi `create_guru_table`: id_guru.
      *
      * @var string
      */
     protected $primaryKey = 'id_guru';
 
     /**
+     * Menandakan bahwa primary key auto-incrementing.
+     *
+     * @var bool
+     */
+    public $incrementing = true;
+
+    /**
+     * Tipe data primary key.
+     *
+     * @var string
+     */
+    protected $keyType = 'int';
+
+    /**
+     * Menandakan penggunaan kolom created_at dan updated_at.
+     *
+     * @var bool
+     */
+    public $timestamps = true;
+
+    /**
      * Atribut yang dapat diisi secara massal (mass assignable).
+     * Sesuai migrasi `create_guru_table` dan `add_nip_email_status_aktif_to_guru_table`.
      *
      * @var array<int, string>
      */
     protected $fillable = [
         'nama_guru',
+        'nip',
+        'email',
         'username',
         'password',
+        'status_aktif',
     ];
 
     /**
@@ -52,13 +79,15 @@ class Guru extends Authenticatable
     ];
 
     /**
-     * Format casting tipe data atribut.
+     * Format casting tipe data atribut sesuai skema migrasi basis data.
      *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
+            'id_guru' => 'integer',
+            'status_aktif' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -93,4 +122,3 @@ class Guru extends Authenticatable
         return $guru ? Hash::check($password, $guru->password) : false;
     }
 }
-
