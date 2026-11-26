@@ -68,12 +68,24 @@ class DatabaseSeeder extends Seeder
         // 3. Data Mata Pelajaran
         $mapel1 = MataPelajaran::updateOrCreate(
             ['nama_mapel' => 'Matematika'],
-            ['id_guru' => $guru1->id_guru]
+            [
+                'kkm'           => 75.00,
+                'jam_pelajaran' => 4,
+                'status_aktif'  => true,
+                'kurikulum'     => 'Kurikulum Merdeka',
+                'id_guru'       => $guru1->id_guru,
+            ]
         );
 
         $mapel2 = MataPelajaran::updateOrCreate(
             ['nama_mapel' => 'Bahasa Indonesia'],
-            ['id_guru' => $guru2->id_guru]
+            [
+                'kkm'           => 75.00,
+                'jam_pelajaran' => 4,
+                'status_aktif'  => true,
+                'kurikulum'     => 'Kurikulum Merdeka',
+                'id_guru'       => $guru2->id_guru,
+            ]
         );
 
         // 4. Data Nilai Siswa (Siswa 2 sudah punya nilai 82 di Matematika)

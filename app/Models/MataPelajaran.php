@@ -23,8 +23,28 @@ class MataPelajaran extends Model
 
     protected $fillable = [
         'nama_mapel',
+        'kkm',
+        'jam_pelajaran',
+        'status_aktif',
+        'kurikulum',
         'id_guru',
     ];
+
+    /**
+     * Format casting tipe data atribut.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'id_mapel' => 'integer',
+            'id_guru' => 'integer',
+            'kkm' => 'decimal:2',
+            'jam_pelajaran' => 'integer',
+            'status_aktif' => 'boolean',
+        ];
+    }
 
     public function guru(): BelongsTo
     {
