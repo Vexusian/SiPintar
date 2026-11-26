@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nama_siswa', 'nis'])]
+#[Fillable(['nama_siswa', 'nis', 'jenis_kelamin', 'tanggal_lahir', 'alamat'])]
 class Siswa extends Model
 {
     use HasFactory;
@@ -35,6 +35,9 @@ class Siswa extends Model
     protected $fillable = [
         'nama_siswa',
         'nis',
+        'jenis_kelamin',
+        'tanggal_lahir',
+        'alamat',
     ];
 
     /**

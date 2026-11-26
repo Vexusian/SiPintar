@@ -15,6 +15,9 @@ return new class extends Migration
             $table->id('id_siswa');
             $table->string('nama_siswa', 100);
             $table->string('nis', 20)->unique();
+            $table->enum('jenis_kelamin', ['L', 'P'])->nullable();
+            $table->date('tanggal_lahir')->nullable();
+            $table->text('alamat')->nullable();
             $table->timestamps();
         });
     }
