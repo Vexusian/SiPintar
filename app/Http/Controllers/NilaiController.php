@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreNilaiRequest;
+use App\Http\Requests\UpdateNilaiRequest;
 use App\Models\SiswaMataPelajaran;
-use Illuminate\Http\Request;
 
 class NilaiController extends Controller
 {
@@ -18,13 +19,9 @@ class NilaiController extends Controller
     /**
      * Menyimpan nilai baru siswa.
      */
-    public function store(Request $request)
+    public function store(StoreNilaiRequest $request)
     {
-        $validated = $request->validate([
-            'id_siswa' => 'required|integer|exists:siswa,id_siswa',
-            'id_mapel' => 'required|integer|exists:mata_pelajaran,id_mapel',
-            'nilai' => 'required|numeric|between:0,100',
-        ]);
+        $validated = $request->validated();
 
         // Memastikan siswa belum memiliki nilai untuk mata pelajaran ini.
         $existingGrade = SiswaMataPelajaran::where(
@@ -68,13 +65,9 @@ class NilaiController extends Controller
     /**
      * Memperbarui nilai siswa.
      */
-    public function update(Request $request)
+    public function update(UpdateNilaiRequest $request)
     {
-        $validated = $request->validate([
-            'id_siswa' => 'required|integer|exists:siswa,id_siswa',
-            'id_mapel' => 'required|integer|exists:mata_pelajaran,id_mapel',
-            'nilai' => 'required|numeric|between:0,100',
-        ]);
+        $validated = $request->validated();
 
         $updated = SiswaMataPelajaran::updateGrade(
             $validated['id_siswa'],

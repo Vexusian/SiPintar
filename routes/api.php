@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SiswaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,7 +28,8 @@ Route::apiResource('mata-pelajaran', MataPelajaranController::class)->names([
     'destroy' => 'api.mata-pelajaran.destroy',
 ]);
 
-// Endpoint API Dashboard & Pengelolaan Nilai Siswa
+// Endpoint API Dashboard, Daftar Siswa, & Pengelolaan Nilai Siswa
+Route::get('/siswa', [SiswaController::class, 'index'])->name('api.siswa.index');
 Route::get('/dashboard/data', [DashboardController::class, 'data'])->name('api.dashboard.data');
 Route::post('/nilai', [NilaiController::class, 'store'])->name('api.nilai.store');
 Route::put('/nilai', [NilaiController::class, 'update'])->name('api.nilai.update');
