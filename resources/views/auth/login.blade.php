@@ -47,8 +47,9 @@
             </p>
         </div>
 
-        <!-- Form Login (Frontend Only) -->
-        <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();" class="space-y-4">
+        <!-- Form Login -->
+        <form id="loginForm" method="POST" action="{{ route('login.post') }}" class="space-y-4">
+            @csrf
             <!-- Field Username -->
             <div>
                 <label for="username" class="block text-xs font-bold text-slate-800 mb-2">
@@ -57,6 +58,8 @@
                 <input 
                     type="text" 
                     id="username" 
+                    name="username"
+                    value="{{ old('username') }}"
                     placeholder="Masukkan username" 
                     class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
                 >
@@ -71,6 +74,7 @@
                     <input 
                         type="password" 
                         id="password" 
+                        name="password"
                         placeholder="Masukkan password" 
                         class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg placeholder-slate-400 text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all pr-11"
                     >
@@ -105,8 +109,8 @@
         </form>
 
         <!-- Pesan Kesalahan / Helper Status -->
-        <p id="errorFeedback" class="text-center text-xs text-slate-400 mt-4 leading-relaxed transition-colors">
-            Pesan kesalahan tampil di sini jika data akun tidak sesuai.
+        <p id="errorFeedback" class="text-center text-xs mt-4 leading-relaxed transition-colors {{ $errors->any() ? 'text-red-500 font-medium' : 'text-slate-400' }}">
+            {{ $errors->any() ? $errors->first() : 'Pesan kesalahan tampil di sini jika data akun tidak sesuai.' }}
         </p>
     </div>
 
@@ -123,18 +127,17 @@
             eyeClosed.classList.toggle('hidden', !isPassword);
         }
 
-        function handleLogin() {
+        document.getElementById('loginForm').addEventListener('submit', function (event) {
             const username = document.getElementById('username').value.trim();
             const password = document.getElementById('password').value.trim();
             const feedback = document.getElementById('errorFeedback');
 
             if (!username || !password) {
+                event.preventDefault();
                 feedback.textContent = 'Silakan masukkan username dan password.';
                 feedback.className = 'text-center text-xs text-red-500 font-medium mt-4 leading-relaxed';
-            } else {
-                window.location.href = '/dashboard';
             }
-        }
+        });
     </script>
 </body>
 </html>

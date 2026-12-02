@@ -18,13 +18,40 @@ export default function Login({ onLoginSuccess }) {
             return;
         }
 
-        if (onLoginSuccess) {
-            onLoginSuccess({ 
-                username: username, 
-                nama_guru: username 
+        try {
+            const csrfToken = document
+                .querySelector('meta[name="csrf-token"]')
+                ?.getAttribute('content');
+
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+                body: JSON.stringify({
+                    username: username.trim(),
+                    password,
+                }),
             });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                setErrorMessage(result.message || 'Username atau password salah.');
+                return;
+            }
+
+            if (onLoginSuccess) {
+                onLoginSuccess(result.data);
+            }
+            window.location.href = '/dashboard';
+        } catch (error) {
+            setErrorMessage('Gagal terhubung ke server. Silakan coba kembali.');
+        } finally {
+            setLoading(false);
         }
-        window.location.href = '/dashboard';
     };
 
     return (

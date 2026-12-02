@@ -20,6 +20,58 @@ class AuthTest extends TestCase
     }
 
     /**
+     * Memastikan login via form web dengan kredensial valid mengarahkan ke dashboard.
+     */
+    public function test_web_login_berhasil_redirect_ke_dashboard_dengan_kredensial_valid(): void
+    {
+        $guru = Guru::create([
+            'nama_guru' => 'Pak Budi',
+            'username' => 'pakbudi',
+            'password' => 'rahasia123',
+            'status_aktif' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'username' => 'pakbudi',
+            'password' => 'rahasia123',
+        ]);
+
+        $response->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($guru, 'web');
+    }
+
+    /**
+     * Memastikan login via form web dengan kredensial salah ditolak dan tetap di halaman login.
+     */
+    public function test_web_login_gagal_dengan_kredensial_tidak_sesuai(): void
+    {
+        Guru::create([
+            'nama_guru' => 'Pak Budi',
+            'username' => 'pakbudi',
+            'password' => 'rahasia123',
+            'status_aktif' => true,
+        ]);
+
+        $response = $this->from('/login')->post('/login', [
+            'username' => 'sembarang',
+            'password' => 'asal',
+        ]);
+
+        $response->assertRedirect('/login')
+            ->assertSessionHasErrors(['username']);
+        $this->assertGuest('web');
+    }
+
+    /**
+     * Memastikan halaman dashboard tidak dapat diakses tanpa login terlebih dahulu.
+     */
+    public function test_dashboard_tidak_dapat_diakses_tanpa_login(): void
+    {
+        $response = $this->get('/dashboard');
+        $response->assertRedirect('/login');
+    }
+
+    /**
      * Memastikan guru dapat berhasil login dengan username dan password yang valid.
      */
     public function test_guru_dapat_login_dengan_kredensial_valid(): void
