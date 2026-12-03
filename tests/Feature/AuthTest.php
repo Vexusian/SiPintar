@@ -11,6 +11,160 @@ class AuthTest extends TestCase
     use RefreshDatabase;
 
     /**
+     * WB-TC-01-01: Pengujian ketika username dan password tidak diisi.
+     */
+    public function test_wb_tc_01_01_login_username_dan_password_kosong(): void
+    {
+        $response = $this->postJson('/api/login', []);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['username', 'password']);
+    }
+
+    /**
+     * WB-TC-02-01: Pengujian ketika username tidak ditemukan dalam database.
+     */
+    public function test_wb_tc_02_01_login_username_tidak_ditemukan(): void
+    {
+        $response = $this->postJson('/api/login', [
+            'username' => 'guru_tidak_ada',
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Username atau password salah.',
+            ]);
+    }
+
+    /**
+     * WB-TC-03-01: Pengujian ketika username ditemukan tetapi password tidak sesuai.
+     */
+    public function test_wb_tc_03_01_login_password_tidak_sesuai(): void
+    {
+        Guru::create([
+            'nama_guru' => 'Pak Budi',
+            'username' => 'guru_budi',
+            'password' => 'password123',
+            'status_aktif' => true,
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'username' => 'guru_budi',
+            'password' => 'password_salah',
+        ]);
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Username atau password salah.',
+            ]);
+
+        $this->assertGuest('web');
+    }
+
+    /**
+     * WB-TC-04-01: Pengujian ketika akun guru memiliki status tidak aktif.
+     */
+    public function test_wb_tc_04_01_login_akun_guru_tidak_aktif(): void
+    {
+        Guru::create([
+            'nama_guru' => 'Guru Nonaktif',
+            'username' => 'guru_nonaktif',
+            'password' => 'password123',
+            'status_aktif' => false,
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'username' => 'guru_nonaktif',
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(403)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Akun guru tidak aktif. Silakan hubungi administrator.',
+            ]);
+    }
+
+    /**
+     * WB-TC-05-01: Pengujian ketika kredensial valid dan akun guru berstatus aktif.
+     */
+    public function test_wb_tc_05_01_login_kredensial_valid_dan_akun_aktif(): void
+    {
+        $guru = Guru::create([
+            'nama_guru' => 'Pak Budi',
+            'username' => 'guru_budi',
+            'password' => 'password123',
+            'nip' => '198501012010011001',
+            'email' => 'budi@sekolah.sch.id',
+            'status_aktif' => true,
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'username' => 'guru_budi',
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertAuthenticatedAs($guru, 'web');
+    }
+
+    /**
+     * WB-TC-06-01: Pengujian respons login melalui request API dengan format JSON.
+     */
+    public function test_wb_tc_06_01_login_respons_api_json(): void
+    {
+        $guru = Guru::create([
+            'nama_guru' => 'Pak Budi',
+            'username' => 'guru_budi',
+            'password' => 'password123',
+            'nip' => '198501012010011001',
+            'email' => 'budi@sekolah.sch.id',
+            'status_aktif' => true,
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'username' => 'guru_budi',
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Login berhasil.',
+                'data' => [
+                    'username' => 'guru_budi',
+                    'nama_guru' => 'Pak Budi',
+                ],
+            ]);
+
+        $this->assertAuthenticatedAs($guru, 'web');
+    }
+
+    /**
+     * WB-TC-06-02: Pengujian response login melalui antarmuka web.
+     */
+    public function test_wb_tc_06_02_login_respons_antarmuka_web_redirect_dashboard(): void
+    {
+        $guru = Guru::create([
+            'nama_guru' => 'Pak Budi',
+            'username' => 'guru_budi',
+            'password' => 'password123',
+            'status_aktif' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'username' => 'guru_budi',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($guru, 'web');
+    }
+
+    /**
      * Memastikan halaman login guru dapat diakses via web route.
      */
     public function test_halaman_login_dapat_diakses(): void
@@ -20,41 +174,20 @@ class AuthTest extends TestCase
     }
 
     /**
-     * Memastikan login via form web dengan kredensial valid mengarahkan ke dashboard.
-     */
-    public function test_web_login_berhasil_redirect_ke_dashboard_dengan_kredensial_valid(): void
-    {
-        $guru = Guru::create([
-            'nama_guru' => 'Pak Budi',
-            'username' => 'pakbudi',
-            'password' => 'rahasia123',
-            'status_aktif' => true,
-        ]);
-
-        $response = $this->post('/login', [
-            'username' => 'pakbudi',
-            'password' => 'rahasia123',
-        ]);
-
-        $response->assertRedirect('/dashboard');
-        $this->assertAuthenticatedAs($guru, 'web');
-    }
-
-    /**
      * Memastikan login via form web dengan kredensial salah ditolak dan tetap di halaman login.
      */
     public function test_web_login_gagal_dengan_kredensial_tidak_sesuai(): void
     {
         Guru::create([
             'nama_guru' => 'Pak Budi',
-            'username' => 'pakbudi',
-            'password' => 'rahasia123',
+            'username' => 'guru_budi',
+            'password' => 'password123',
             'status_aktif' => true,
         ]);
 
         $response = $this->from('/login')->post('/login', [
-            'username' => 'sembarang',
-            'password' => 'asal',
+            'username' => 'guru_tidak_ada',
+            'password' => 'password_salah',
         ]);
 
         $response->assertRedirect('/login')
@@ -72,124 +205,14 @@ class AuthTest extends TestCase
     }
 
     /**
-     * Memastikan guru dapat berhasil login dengan username dan password yang valid.
-     */
-    public function test_guru_dapat_login_dengan_kredensial_valid(): void
-    {
-        $guru = Guru::create([
-            'nama_guru' => 'Pak Budi',
-            'username' => 'pakbudi',
-            'password' => 'rahasia123',
-            'nip' => '198501012010011001',
-            'email' => 'budi@sekolah.sch.id',
-            'status_aktif' => true,
-        ]);
-
-        $response = $this->postJson('/api/login', [
-            'username' => 'pakbudi',
-            'password' => 'rahasia123',
-        ]);
-
-        $response->assertStatus(200)
-            ->assertJson([
-                'success' => true,
-                'message' => 'Login berhasil.',
-                'data' => [
-                    'username' => 'pakbudi',
-                    'nama_guru' => 'Pak Budi',
-                ],
-            ]);
-
-        $this->assertAuthenticatedAs($guru, 'web');
-    }
-
-    /**
-     * Memastikan guru gagal login jika password salah.
-     */
-    public function test_guru_gagal_login_dengan_password_salah(): void
-    {
-        Guru::create([
-            'nama_guru' => 'Pak Budi',
-            'username' => 'pakbudi',
-            'password' => 'rahasia123',
-            'status_aktif' => true,
-        ]);
-
-        $response = $this->postJson('/api/login', [
-            'username' => 'pakbudi',
-            'password' => 'passwordsalah',
-        ]);
-
-        $response->assertStatus(401)
-            ->assertJson([
-                'success' => false,
-                'message' => 'Username atau password salah.',
-            ]);
-
-        $this->assertGuest('web');
-    }
-
-    /**
-     * Memastikan respon gagal jika username tidak ditemukan di basis data.
-     */
-    public function test_guru_gagal_login_dengan_username_tidak_terdaftar(): void
-    {
-        $response = $this->postJson('/api/login', [
-            'username' => 'unknown_guru',
-            'password' => 'rahasia123',
-        ]);
-
-        $response->assertStatus(401)
-            ->assertJson([
-                'success' => false,
-                'message' => 'Username atau password salah.',
-            ]);
-    }
-
-    /**
-     * Memastikan validasi mewajibkan input username dan password.
-     */
-    public function test_login_membutuhkan_username_dan_password(): void
-    {
-        $response = $this->postJson('/api/login', []);
-
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['username', 'password']);
-    }
-
-    /**
-     * Memastikan akun guru dengan status nonaktif dilarang untuk login.
-     */
-    public function test_guru_tidak_aktif_tidak_dapat_login(): void
-    {
-        Guru::create([
-            'nama_guru' => 'Guru Nonaktif',
-            'username' => 'gurunonaktif',
-            'password' => 'password123',
-            'status_aktif' => false,
-        ]);
-
-        $response = $this->postJson('/api/login', [
-            'username' => 'gurunonaktif',
-            'password' => 'password123',
-        ]);
-
-        $response->assertStatus(403)
-            ->assertJson([
-                'success' => false,
-                'message' => 'Akun guru tidak aktif. Silakan hubungi administrator.',
-            ]);
-    }
-
-    /**
      * Memastikan guru dapat melakukan logout dan sesi dibatalkan.
      */
     public function test_guru_dapat_logout(): void
     {
         $guru = Guru::create([
             'nama_guru' => 'Pak Budi',
-            'username' => 'pakbudi',
-            'password' => 'rahasia123',
+            'username' => 'guru_budi',
+            'password' => 'password123',
             'status_aktif' => true,
         ]);
 
@@ -213,8 +236,8 @@ class AuthTest extends TestCase
     {
         $guru = Guru::create([
             'nama_guru' => 'Pak Budi',
-            'username' => 'pakbudi',
-            'password' => 'rahasia123',
+            'username' => 'guru_budi',
+            'password' => 'password123',
             'nip' => '198501012010011001',
             'email' => 'budi@sekolah.sch.id',
             'status_aktif' => true,
@@ -227,7 +250,7 @@ class AuthTest extends TestCase
                 'success' => true,
                 'data' => [
                     'id_guru' => $guru->id_guru,
-                    'username' => 'pakbudi',
+                    'username' => 'guru_budi',
                     'nama_guru' => 'Pak Budi',
                 ],
             ]);
